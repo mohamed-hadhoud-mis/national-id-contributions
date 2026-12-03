@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام متابعة المساهمات بالرقم القومي</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'IBM Plex Sans Arabic', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Ensure shaded, italic placeholder styling as requested */
+    input#nationalIdInput::placeholder {
+      color: #94a3b8;
+      font-style: italic;
+      opacity: 1;
+      letter-spacing: 0.02em;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-slate-50 via-teal-50/30 to-slate-100 text-slate-800 antialiased selection:bg-teal-100 selection:text-teal-900 flex flex-col">
+
+  <!-- Top Minimal Header Bar -->
+  <header class="w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Clean Emblem SVG -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">
+            نظام متابعة المساهمات بالرقم القومي
+          </h1>
+          <p class="text-xs text-slate-500 truncate">
+            نموذج واجهة استعلام سريع • قاعدة بيانات المحافظات والخدمات
+          </p>
+        </div>
+      </div>
+
+      <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200/70 shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        وضع التجربة التفاعلي
+      </span>
+    </div>
+  </header>
+
+  <!-- Main Centered Workspace -->
+  <main class="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center">
+
+    <!-- Toast / Inline Notification Banner (no alert/confirm) -->
+    <div id="statusToast" class="hidden mb-4 rounded-xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 transition-all" role="status" aria-live="polite">
+      <div class="flex items-center gap-2.5">
+        <span id="toastIcon" class="shrink-0"></span>
+        <span id="toastMessage"></span>
+      </div>
+      <button type="button" onclick="hideToast()" class="text-xs opacity-70 hover:opacity-100 px-2 py-1 rounded-lg" aria-label="إغلاق التنبيه">
+        ✕
+      </button>
+    </div>
+
+    <!-- VIEW 1: MAIN SEARCH VIEW -->
+    <section id="searchView" class="w-full animate-fade-up">
+      <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 p-6 sm:p-10">
+        <!-- Card Header -->
+        <div class="text-center max-w-xl mx-auto mb-7">
+          <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-teal-50 text-teal-700 border border-teal-100 mb-4">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
+            الاستعلام عن حالة المساهمة والتبرع
+          </h2>
+          <p class="text-sm sm:text-base text-slate-500 leading-relaxed">
+            أدخل الرقم القومي المكون من 14 رقماً لعرض بيانات المواطن وحالة مساهمته المالية وإجمالي المبالغ المتبرع بها.
+          </p>
+        </div>
+
+        <!-- Search Form -->
+        <form id="searchForm" onsubmit="handleSearchSubmit(event)" class="max-w-md mx-auto space-y-4" novalidate>
+          <div>
+            <label for="nationalIdInput" class="block text-sm font-bold text-slate-700 mb-2 text-right">
+              الرقم القومي للمواطن
+            </label>
+            <div class="relative">
+              <input
+                id="nationalIdInput"
+                type="text"
+                inputmode="numeric"
+                maxlength="14"
+                autocomplete="off"
+                placeholder="ادخل الرقم القومي"
+                oninput="handleIdInput(this)"
+                class="w-full rounded-2xl border-2 border-slate-200 bg-slate-50/80 px-4 py-3.5 text-center text-lg sm:text-xl font-bold tracking-[0.14em] text-slate-900 focus:bg-white focus:border-teal-600 focus:outline-none focus:ring-4 focus:ring-teal-500/15 transition-all"
+              />
+            </div>
+            <div class="mt-2 flex items-center justify-between text-xs text-slate-400 px-1">
+              <span>يُقبل أي رقم قومي من 14 رقماً</span>
+              <span id="digitCounter" class="font-semibold text-slate-500 tabular-nums">0 / 14</span>
+            </div>
+          </div>
+
+          <!-- Search Button Directly Below Input -->
+          <button
+            type="submit"
+            id="searchSubmitBtn"
+            class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.99] text-white font-bold text-base sm:text-lg shadow-lg shadow-teal-600/25 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <span>بحث</span>
+          </button>
+
+          <!-- Validation / Hint Message -->
+          <p id="searchErrorText" class="hidden text-center text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl py-2.5 px-3"></p>
+        </form>
+
+        <!-- Quick Sample Chips -->
+        <div class="mt-8 pt-6 border-t border-slate-100 max-w-xl mx-auto">
+          <p class="text-xs font-bold text-slate-500 text-center mb-3">
+            تجربة سريعة بنقرة واحدة على نماذج جاهزة:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <!-- Sample 1: Single / Recent Donor -->
+            <button
+              type="button"
+              onclick="selectSampleId('29504121401823')"
+              class="group text-right p-3 rounded-2xl border border-slate-200 hover:border-teal-400 bg-slate-50/70 hover:bg-teal-50/60 transition-all cursor-pointer"
+            >
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-xs font-bold text-slate-800 group-hover:text-teal-800">متبرع مسجل</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">تم التبرع</span>
+              </div>
+              <p class="text-xs text-slate-600 font-medium truncate">أحمد محمود حسن</p>
+              <p class="text-[11px] text-slate-400 font-mono mt-0.5 tabular-nums">29504121401823</p>
+            </button>
+
+            <!-- Sample 2: Multiple Donations -->
+            <button
+              type="button"
+              onclick="selectSampleId('28811050104591')"
+              class="group text-right p-3 rounded-2xl border border-slate-200 hover:border-teal-400 bg-slate-50/70 hover:bg-teal-50/60 transition-all cursor-pointer"
+            >
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-xs font-bold text-slate-800 group-hover:text-teal-800">متبرع متعدد</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">3 مساهمات</span>
+              </div>
+              <p class="text-xs text-slate-600 font-medium truncate">منى إبراهيم السيد</p>
+              <p class="text-[11px] text-slate-400 font-mono mt-0.5 tabular-nums">28811050104591</p>
+            </button>
+
+            <!-- Sample 3: Has Not Donated Yet -->
+            <button
+              type="button"
+              onclick="selectSampleId('30109201800742')"
+              class="group text-right p-3 rounded-2xl border border-slate-200 hover:border-amber-400 bg-slate-50/70 hover:bg-amber-50/50 transition-all cursor-pointer"
+            >
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-xs font-bold text-slate-800 group-hover:text-amber-900">لم يتبرع بعد</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">غير مسدد</span>
+              </div>
+              <p class="text-xs text-slate-600 font-medium truncate">كريم طارق عبد الله</p>
+              <p class="text-[11px] text-slate-400 font-mono mt-0.5 tabular-nums">30109201800742</p>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CITIZEN PROFILE / DONATION RESULT VIEW -->
+    <section id="resultView" class="hidden w-full animate-fade-up space-y-5">
+      <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-200/80 overflow-hidden">
+        <!-- Top Banner Accent -->
+        <div id="resultBanner" class="h-24 sm:h-28 bg-gradient-to-l from-teal-700 via-teal-600 to-emerald-600 relative">
+          <div class="absolute inset-0 opacity-15" style="background-image: radial-gradient(#ffffff 1.25px, transparent 1.25px); background-size: 16px 16px;"></div>
+        </div>
+
+        <div class="px-6 sm:px-8 pb-7">
+          <!-- Avatar + Name + Status Row -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+              <!-- Stylized SVG Portrait Container -->
+              <div id="avatarContainer" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl ring-4 ring-white shadow-lg overflow-hidden bg-slate-100 shrink-0 mx-auto sm:mx-0"></div>
+
+              <div class="text-center sm:text-right pb-1">
+                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                  <h2 id="citizenName" class="text-xl sm:text-2xl font-extrabold text-slate-900"></h2>
+                  <span id="donationStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"></span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-500 flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
+                  <span>المحافظة: <strong id="citizenGovernorate" class="text-slate-700 font-semibold"></strong></span>
+                  <span class="text-slate-300">•</span>
+                  <span>آخر تحديث: <strong id="citizenLastUpdate" class="text-slate-700 font-semibold"></strong></span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Info Grid: National ID + Total Donated Amount + Latest Donation -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <!-- National ID Card -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+              <p class="text-xs font-bold text-slate-400 mb-1">الرقم القومي</p>
+              <p id="citizenNationalId" class="text-base sm:text-lg font-extrabold text-slate-900 font-mono tracking-wider tabular-nums"></p>
+              <p class="text-[11px] text-slate-500 mt-1">رقم تعريفي موحد (14 رقماً)</p>
+            </div>
+
+            <!-- Total Donated Amount Card -->
+            <div class="rounded-2xl bg-teal-50/70 border border-teal-200/80 p-4">
+              <p class="text-xs font-bold text-teal-700 mb-1">المبلغ الذي تبرع به (الإجمالي)</p>
+              <p id="citizenTotalDonated" class="text-xl sm:text-2xl font-extrabold text-teal-900 tabular-nums"></p>
+              <p id="citizenDonationCountText" class="text-[11px] text-teal-700/80 mt-1 font-medium"></p>
+            </div>
+
+            <!-- Latest Contribution Card -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+              <p class="text-xs font-bold text-slate-400 mb-1">آخر مساهمة مسجلة</p>
+              <p id="citizenLatestDonation" class="text-sm sm:text-base font-bold text-slate-800"></p>
+              <p id="citizenLatestChannel" class="text-[11px] text-slate-500 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Donation History Log (when available) -->
+          <div id="historySection" class="mb-6">
+            <h3 class="text-sm font-bold text-slate-700 mb-3 flex items-center justify-between">
+              <span>سجل المساهمات السابقة</span>
+              <span id="historyCountBadge" class="text-xs font-semibold text-slate-400"></span>
+            </h3>
+            <div id="historyList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Quick Record New Donation Panel (Collapsible / Inline) -->
+          <div id="recordDonationPanel" class="hidden mb-6 rounded-2xl border border-teal-200 bg-teal-50/40 p-4 sm:p-5 animate-fade-up">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-sm font-extrabold text-teal-900">تسجيل مساهمة جديدة للمواطن</h4>
+              <button type="button" onclick="toggleRecordPanel(false)" class="text-xs font-semibold text-slate-500 hover:text-slate-800">إلغاء</button>
+            </div>
+            <form id="recordDonationForm" onsubmit="handleRecordDonation(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="donationAmountInput" class="block text-xs font-bold text-slate-700 mb-1">المبلغ (جنيه مصري)</label>
+                <input
+                  id="donationAmountInput"
+                  type="number"
+                  min="1"
+                  step="1"
+                  required
+                  placeholder="مثال: 100"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:border-teal-600 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label for="donationChannelSelect" class="block text-xs font-bold text-slate-700 mb-1">جهة / وسيلة التحصيل</label>
+                <select
+                  id="donationChannelSelect"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 focus:border-teal-600 focus:outline-none"
+                >
+                  <option value="مكتب السجل المدني">مكتب السجل المدني</option>
+                  <option value="خصم تلقائي - بطاقة مرتب">خصم تلقائي - بطاقة مرتب</option>
+                  <option value="محفظة إلكترونية">محفظة إلكترونية</option>
+                  <option value="منفذ تحصيل المصلحة">منفذ تحصيل المصلحة</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button
+                  type="submit"
+                  class="w-full py-2 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+                >
+                  تأكيد تسجيل المساهمة
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-slate-100">
+            <button
+              type="button"
+              onclick="returnToSearch()"
+              class="py-3 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+              <span>بحث عن رقم قومي آخر</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="toggleRecordPanel()"
+              class="py-3 px-5 rounded-2xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>تسجيل مساهمة جديدة</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="w-full py-4 px-4 text-center text-xs text-slate-400">
+    نموذج أولي تفاعلي لعرض فكرة نظام متابعة المساهمات بالرقم القومي — البيانات المعروضة لأغراض التجربة والمحاكاة.
+  </footer>
+
+  <script>
+    /**
+     * Sample & dynamic citizen records store.
+     * Any valid 14-digit ID not pre-seeded can also be queried and simulated cleanly.
+     */
+    const citizensStore = {
+      '29504121401823': {
+        nationalId: '29504121401823',
+        name: 'أحمد محمود حسن',
+        governorate: 'القاهرة',
+        gender: 'male',
+        palette: { bgFrom: '#0f766e', bgTo: '#14b8a6', accent: '#99f6e4' },
+        donations: [
+          {
+            id: 'TXN-88412',
+            amount: 250,
+            date: '2026-10-14',
+            channel: 'مكتب السجل المدني - مدينة نصر'
+          }
+        ]
+      },
+      '28811050104591': {
+        nationalId: '28811050104591',
+        name: 'منى إبراهيم السيد',
+        governorate: 'الجيزة',
+        gender: 'female',
+        palette: { bgFrom: '#115e59', bgTo: '#0d9488', accent: '#ccfbf1' },
+        donations: [
+          {
+            id: 'TXN-79201',
+            amount: 500,
+            date: '2026-03-02',
+            channel: 'خصم تلقائي - بطاقة مرتب'
+          },
+          {
+            id: 'TXN-84190',
+            amount: 300,
+            date: '2026-07-19',
+            channel: 'محفظة إلكترونية'
+          },
+          {
+            id: 'TXN-90533',
+            amount: 450,
+            date: '2026-11-22',
+            channel: 'مكتب السجل المدني - الدقي'
+          }
+        ]
+      },
+      '30109201800742': {
+        nationalId: '30109201800742',
+        name: 'كريم طارق عبد الله',
+        governorate: 'الدقهلية',
+        gender: 'male',
+        palette: { bgFrom: '#334155', bgTo: '#64748b', accent: '#e2e8f0' },
+        donati
